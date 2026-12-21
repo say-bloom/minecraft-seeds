@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Minecraft 種子碼與尋寶地圖 Hub</title>
+  <title>Minecraft Seed Treasure Maps</title>
   <style>
     :root {
       --bg: #111827;
@@ -21,7 +21,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -219,100 +219,100 @@
 <body>
   <div class="container">
     <header>
-      <h1>🧭 Minecraft 種子碼與尋寶地圖</h1>
-      <p>Bedrock Edition（iPad / Switch 通用）• 點一下複製種子碼或傳送指令</p>
+      <h1>🧭 Minecraft Seed Treasure Maps</h1>
+      <p>For Bedrock Edition (iPad / Switch) • Tap to copy a seed or a teleport</p>
     </header>
 
     <button class="guide-toggle" onclick="toggleGuide()">
-      <span>📖 iPad 輸入種子碼 & 開啟座標（4 步驟教學）</span>
+      <span>📖 How to use a seed (4 steps)</span>
       <span id="guideArrow">▼</span>
     </button>
     <div class="guide-panel" id="guidePanel">
       <ol>
-        <li>開新世界時點 <b>Create New World</b> → 左側選 <b>Advanced（進階）</b>。</li>
-        <li>在 <b>World Seed（世界種子碼）</b> 貼上這裡複製的數字（記得負號 <code>-</code> 也要貼上）。</li>
-        <li>在左側選 <b>Game（遊戲）</b> → 打開 <b>Show Coordinates（顯示座標）</b>，這樣進遊戲就能對照下面的雷達圖找寶藏！</li>
-        <li>想用「複製傳送」：同一頁打開 <b>Activate Cheats（啟用作弊）</b>，在聊天框貼上指令就會傳送到那個地點的地面上。注意：打開作弊後，這個世界就不能拿成就。</li>
+        <li>Tap <b>Create New World</b>. Then tap <b>Advanced</b>.</li>
+        <li>Paste the number into <b>Seed</b>. Keep the <code>-</code> if it has one!</li>
+        <li>Turn on <b>Show Coordinates</b>. Now you can find the treasure!</li>
+        <li>Want to teleport? Turn on <b>Cheats</b>. Paste the teleport in the chat. 👪 Ask a grown-up first: with cheats on, this world gets no achievements.</li>
       </ol>
     </div>
 
     <div class="tabs" id="tabs"></div>
     <div class="seed-card" id="seedCard"></div>
   </div>
-  <div class="toast" id="toast">已複製！</div>
+  <div class="toast" id="toast">Copied!</div>
 
   <script>
-    // 建築座標已用 Bedrock 1.21 種子演算法逐一驗證；出生點為大約位置（遊戲不提供精確算法）
+    // Structure positions checked with the Bedrock 1.21 seed algorithm; spawn points are approximate
     const SEEDS = [
       {
         id: "cherry-village",
-        tag: "🌸 櫻花 + 村莊",
-        name: "櫻花村莊出生點",
-        sub: "Bedrock 1.21 • 出生點旁就是村莊，附近有櫻花林和遠古城市",
+        tag: "🌸 Cherry + Village",
+        name: "Village Next to Spawn",
+        sub: "Bedrock 1.21 • Start next to a village. Pink cherry trees nearby!",
         seed: "4167799982467607063",
         spawn: { x: 0, z: 0 },
         range: 450,
         locations: [
-          { name: "出生點旁的村莊 / Spawn Village", x: 8, z: 8, color: "#f472b6", tag: "出生" },
-          { name: "遠古城市 / Ancient City", x: 120, z: 72, color: "#a78bfa", tag: "地底", note: "在櫻花林正下方，地底 Y -51 左右" },
-          { name: "試煉密室 / Trial Chambers", x: 144, z: 160, color: "#fbbf24", tag: "地底", note: "在地底，要往下挖" },
-          { name: "平原村莊 / Plains Village", x: 168, z: -392, color: "#34d399", tag: "村莊" },
-          { name: "草甸村莊 / Meadow Village", x: -216, z: 264, color: "#34d399", tag: "村莊" }
+          { name: "Spawn Village", x: 8, z: 8, color: "#f472b6", tag: "Start" },
+          { name: "Ancient City", x: 120, z: 72, color: "#a78bfa", tag: "Deep", note: "Deep under the cherry trees (Y -51)" },
+          { name: "Trial Chambers", x: 144, z: 160, color: "#fbbf24", tag: "Deep", note: "Underground. Dig down!" },
+          { name: "Plains Village", x: 168, z: -392, color: "#34d399", tag: "Village" },
+          { name: "Meadow Village", x: -216, z: 264, color: "#34d399", tag: "Village" }
         ],
-        tip: "一出生就在村莊旁！遠古城市裡有 Warden（監守者），非常危險，最好跟大人一起去。"
+        tip: "You start right next to a village! The Ancient City has the Warden. It is VERY scary. Go with a grown-up!"
       },
       {
         id: "cherry-grove",
-        tag: "🌸 櫻花林 + 三個村莊",
-        name: "櫻花林出生與北方村莊群",
-        sub: "Bedrock 1.21 • 出生在櫻花林，往東北有三個村莊",
+        tag: "🌸 Cherry + 3 Villages",
+        name: "Cherry Grove Start",
+        sub: "Bedrock 1.21 • Start in pink cherry trees. 3 villages to the north-east.",
         seed: "4287867395741691490",
         spawn: { x: 0, z: 0 },
         range: 1100,
         locations: [
-          { name: "櫻花林出生點 / Cherry Grove Spawn", x: 0, z: 0, color: "#f472b6", tag: "出生" },
-          { name: "古蹟廢墟 / Trail Ruins", x: 320, z: -336, color: "#fbbf24", tag: "挖寶", note: "埋在土裡，用刷子挖可疑的沙礫" },
-          { name: "遠古城市 / Ancient City", x: 424, z: 168, color: "#a78bfa", tag: "地底", note: "地底 Y -51 左右" },
-          { name: "草甸村莊 #1 / Meadow Village", x: 616, z: -520, color: "#34d399", tag: "村莊" },
-          { name: "針葉林村莊 #2 / Taiga Village", x: 264, z: -808, color: "#38bdf8", tag: "村莊" },
-          { name: "草甸村莊 #3 / Meadow Village", x: 744, z: -808, color: "#34d399", tag: "村莊" }
+          { name: "Cherry Grove Spawn", x: 0, z: 0, color: "#f472b6", tag: "Start" },
+          { name: "Trail Ruins", x: 320, z: -336, color: "#fbbf24", tag: "Dig", note: "Buried! Use a brush on the gravel." },
+          { name: "Ancient City", x: 424, z: 168, color: "#a78bfa", tag: "Deep", note: "Very deep (Y -51)" },
+          { name: "Meadow Village #1", x: 616, z: -520, color: "#34d399", tag: "Village" },
+          { name: "Taiga Village #2", x: 264, z: -808, color: "#38bdf8", tag: "Village" },
+          { name: "Meadow Village #3", x: 744, z: -808, color: "#34d399", tag: "Village" }
         ],
-        tip: "櫻花林很適合蓋基地。往東北走大約 800 格會遇到三個村莊，可以一路探險！"
+        tip: "Cherry trees are great for a base! Walk about 800 blocks north-east to find 3 villages."
       },
       {
         id: "far-villages",
-        tag: "🏘️ 平原 + 海底神殿",
-        name: "平原小村與遠方村莊",
-        sub: "Bedrock 1.21 • 出生在平原，附近有小村莊，東邊海裡有海底神殿",
+        tag: "🏘️ Villages + Ocean Monument",
+        name: "Village Explorer",
+        sub: "Bedrock 1.21 • Lots of villages. A big temple under the sea!",
         seed: "-36613787677186284",
         spawn: { x: -327, z: -420 },
         range: 1700,
         locations: [
-          { name: "出生點（大約位置）/ Spawn", x: -327, z: -420, color: "#38bdf8", tag: "出生" },
-          { name: "最近的村莊 / Village", x: 88, z: -264, color: "#34d399", tag: "村莊" },
-          { name: "海底神殿 / Ocean Monument", x: 728, z: 312, color: "#a78bfa", tag: "海底", note: "有守衛者，很難，進階挑戰" },
-          { name: "遠方村莊 #1 / Village", x: -1512, z: -776, color: "#34d399", tag: "村莊" },
-          { name: "遠方村莊 #2 / Village", x: 1144, z: -872, color: "#34d399", tag: "村莊" },
-          { name: "遠方村莊 #3 / Village", x: 1208, z: -1464, color: "#34d399", tag: "村莊" }
+          { name: "Spawn (about here)", x: -327, z: -420, color: "#38bdf8", tag: "Start" },
+          { name: "Closest Village", x: 88, z: -264, color: "#34d399", tag: "Village" },
+          { name: "Ocean Monument", x: 728, z: 312, color: "#a78bfa", tag: "Sea", note: "Guardians live here. Very hard!" },
+          { name: "Far Village #1", x: -1512, z: -776, color: "#34d399", tag: "Village" },
+          { name: "Far Village #2", x: 1144, z: -872, color: "#34d399", tag: "Village" },
+          { name: "Far Village #3", x: 1208, z: -1464, color: "#34d399", tag: "Village" }
         ],
-        tip: "村莊很多，適合帶朋友一起探險。海底神殿很難，要先準備好裝備！"
+        tip: "So many villages to visit with friends! The Ocean Monument is very hard. Get good gear first."
       },
       {
         id: "beach-trial",
-        tag: "🚢 沉船 + 試煉密室",
-        name: "海灘沉船探險",
-        sub: "Bedrock 1.21 • 海灘出生，附近有試煉密室、沉船和女巫小屋",
+        tag: "🚢 Shipwreck + Trial Chambers",
+        name: "Beach Treasure Hunt",
+        sub: "Bedrock 1.21 • Start on a beach. Find a shipwreck and a witch hut!",
         seed: "1588234499",
         spawn: { x: 112, z: 176 },
         range: 450,
         locations: [
-          { name: "海灘出生點（大約位置）/ Beach Spawn", x: 112, z: 176, color: "#38bdf8", tag: "出生" },
-          { name: "試煉密室 / Trial Chambers", x: 240, z: 272, color: "#fbbf24", tag: "地底", note: "在地底，要往下挖" },
-          { name: "沉船 / Shipwreck", x: -200, z: 152, color: "#f87171", tag: "海邊", note: "船裡有寶箱和藏寶圖" },
-          { name: "海底神殿 / Ocean Monument", x: 200, z: -232, color: "#a78bfa", tag: "海底", note: "有守衛者，很難，進階挑戰" },
-          { name: "女巫小屋 / Swamp Hut", x: -312, z: 264, color: "#e5e7eb", tag: "沼澤" }
+          { name: "Beach Spawn (about here)", x: 112, z: 176, color: "#38bdf8", tag: "Start" },
+          { name: "Trial Chambers", x: 240, z: 272, color: "#fbbf24", tag: "Deep", note: "Underground. Dig down!" },
+          { name: "Shipwreck", x: -200, z: 152, color: "#f87171", tag: "Sea", note: "Chests and a treasure map inside!" },
+          { name: "Ocean Monument", x: 200, z: -232, color: "#a78bfa", tag: "Sea", note: "Guardians live here. Very hard!" },
+          { name: "Witch Hut", x: -312, z: 264, color: "#e5e7eb", tag: "Swamp" }
         ],
-        tip: "先去沉船找寶箱和藏寶圖，再去試煉密室拿鑰匙開寶庫！"
+        tip: "Find the shipwreck first for treasure. Then find keys in the Trial Chambers!"
       }
     ];
 
@@ -335,10 +335,10 @@
 
     function copyText(text, btn) {
       const done = () => {
-        showToast("已複製：" + text);
+        showToast("Copied: " + text);
         if (btn) {
           const orig = btn.textContent;
-          btn.textContent = "已複製 ✓";
+          btn.textContent = "Copied ✓";
           btn.classList.add("copied");
           setTimeout(() => {
             btn.textContent = orig;
@@ -368,14 +368,14 @@
 
     function getDirection(dx, dz) {
       const dist = Math.round(Math.hypot(dx, dz));
-      if (dist < 10) return "就在出生點";
+      if (dist < 10) return "Right at spawn";
       let ns = "", ew = "";
-      if (dz < -15) ns = "北 N";
-      else if (dz > 15) ns = "南 S";
-      if (dx > 15) ew = "東 E";
-      else if (dx < -15) ew = "西 W";
-      if (!ns && !ew) return "就在出生點旁";
-      return `${ns}${ew ? (ns ? " " : "") + ew : ""} • 約 ${dist} 格`;
+      if (dz < -15) ns = "North";
+      else if (dz > 15) ns = "South";
+      if (dx > 15) ew = "East";
+      else if (dx < -15) ew = "West";
+      if (!ns && !ew) return "Right next to spawn";
+      return `${ns}${ew ? (ns ? "-" : "") + ew.toLowerCase() : ""} • about ${dist} blocks`;
     }
 
     function renderRadar(s) {
@@ -396,19 +396,19 @@
       }).join("");
 
       return `
-        <svg class="radar" viewBox="0 0 ${size} ${size}" aria-label="座標方位雷達">
+        <svg class="radar" viewBox="0 0 ${size} ${size}" aria-label="Treasure radar">
           <circle cx="${cx}" cy="${cy}" r="${maxR}" fill="none" stroke="#1e293b" stroke-width="2" />
           <circle cx="${cx}" cy="${cy}" r="${maxR * 0.66}" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4" />
           <circle cx="${cx}" cy="${cy}" r="${maxR * 0.33}" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4" />
           <line x1="${cx}" y1="24" x2="${cx}" y2="${size - 24}" stroke="#334155" stroke-width="1" />
           <line x1="24" y1="${cy}" x2="${size - 24}" y2="${cy}" stroke="#334155" stroke-width="1" />
-          <text x="${cx}" y="18" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">N 北</text>
-          <text x="${cx}" y="${size - 8}" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">S 南</text>
-          <text x="${size - 12}" y="${cy + 4}" text-anchor="end" fill="#94a3b8" font-size="12" font-weight="700">E 東</text>
-          <text x="12" y="${cy + 4}" text-anchor="start" fill="#94a3b8" font-size="12" font-weight="700">W 西</text>
+          <text x="${cx}" y="18" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">N</text>
+          <text x="${cx}" y="${size - 8}" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">S</text>
+          <text x="${size - 12}" y="${cy + 4}" text-anchor="end" fill="#94a3b8" font-size="12" font-weight="700">E</text>
+          <text x="12" y="${cy + 4}" text-anchor="start" fill="#94a3b8" font-size="12" font-weight="700">W</text>
           ${dots}
         </svg>
-        <div class="radar-note">★ 為出生點（大約）• 圓點數字對應右側地點</div>
+        <div class="radar-note">★ = spawn (about) • Numbers match the list</div>
       `;
     }
 
@@ -425,9 +425,9 @@
       const locsHtml = s.locations.map((loc, i) => {
         const dx = loc.x - s.spawn.x;
         const dz = loc.z - s.spawn.z;
-        // spreadplayers 會把人放在地面最高處，不會卡進石頭或掉進虛空
+        // spreadplayers puts the player on the ground, never inside stone or in the air
         const tpCmd = `/spreadplayers ${loc.x} ${loc.z} 0 1 @s`;
-        const coordText = `X: ${loc.x}  Z: ${loc.z}（${getDirection(dx, dz)}）${loc.note ? "<br>" + loc.note : ""}`;
+        const coordText = `X: ${loc.x}  Z: ${loc.z} (${getDirection(dx, dz)})${loc.note ? "<br>" + loc.note : ""}`;
         return `
           <div class="loc-item">
             <div class="loc-info">
@@ -437,7 +437,7 @@
               </div>
               <div class="loc-meta">${coordText}</div>
             </div>
-            <button class="btn btn-sm" onclick="copyText('${tpCmd}', this)">複製傳送</button>
+            <button class="btn btn-sm" onclick="copyText('${tpCmd}', this)">📋 Teleport</button>
           </div>
         `;
       }).join("");
@@ -450,16 +450,16 @@
           </div>
           <div class="seed-box">
             <span class="seed-num">${s.seed}</span>
-            <button class="btn" onclick="copyText('${s.seed}', this)">複製種子碼</button>
+            <button class="btn" onclick="copyText('${s.seed}', this)">📋 Copy Seed</button>
           </div>
         </div>
         <div class="grid">
           <div class="panel radar-wrap">
-            <h3>🧭 方位雷達圖</h3>
+            <h3>🧭 Radar</h3>
             ${renderRadar(s)}
           </div>
           <div class="panel">
-            <h3>📍 地點與座標</h3>
+            <h3>📍 Places</h3>
             <div class="loc-list">${locsHtml}</div>
           </div>
         </div>
