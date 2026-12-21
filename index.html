@@ -197,6 +197,20 @@
       font-size: 0.88rem;
       color: #e0f2fe;
     }
+    .page-btn {
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      min-height: 64px;
+      background: #1e3a8a;
+      color: var(--text);
+      border: 2px solid #3b82f6;
+      border-radius: 16px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .page-btn:active { transform: scale(0.98); }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -238,6 +252,7 @@
 
     <div class="tabs" id="tabs"></div>
     <div class="seed-card" id="seedCard"></div>
+    <button class="page-btn" id="pageBtn" onclick="goPage(page === 1 ? 2 : 1)">More Maps ➡️</button>
   </div>
   <div class="toast" id="toast">Copied!</div>
 
@@ -313,10 +328,83 @@
           { name: "Witch Hut", x: -312, z: 264, color: "#e5e7eb", tag: "Swamp" }
         ],
         tip: "Find the shipwreck first for treasure. Then find keys in the Trial Chambers!"
+      },
+      // ---- Page 2 (More Maps) ----
+      {
+        page: 2,
+        id: "desert",
+        tag: "🏜️ Desert + Temple",
+        name: "Desert Villages",
+        sub: "Bedrock 1.21 • Start in red badlands. Desert villages all around!",
+        seed: "-1415767249631154467",
+        spawn: { x: 0, z: 0 },
+        range: 480,
+        locations: [
+          { name: "Badlands Spawn (about here)", x: 0, z: 0, color: "#fb923c", tag: "Start" },
+          { name: "Desert Village #1", x: 264, z: -152, color: "#34d399", tag: "Village" },
+          { name: "Desert Temple", x: 344, z: -168, color: "#fbbf24", tag: "Temple", note: "Treasure inside! Do NOT step on the middle block. TNT trap!" },
+          { name: "Desert Village #2", x: -216, z: 264, color: "#34d399", tag: "Village" },
+          { name: "Desert Village #3", x: -312, z: -312, color: "#34d399", tag: "Village" }
+        ],
+        tip: "The temple is right next to Village #1. Dig down from the side to get the treasure safely!"
+      },
+      {
+        page: 2,
+        id: "snow",
+        tag: "❄️ Snow + Igloos",
+        name: "Snowy Igloo Land",
+        sub: "Bedrock 1.21 • Start in the snow. Igloos and snowy villages nearby!",
+        seed: "105849523",
+        spawn: { x: 0, z: 0 },
+        range: 480,
+        locations: [
+          { name: "Snowy Spawn (about here)", x: 0, z: 0, color: "#38bdf8", tag: "Start" },
+          { name: "Igloo #1", x: 200, z: 232, color: "#e5e7eb", tag: "Igloo", note: "Some igloos have a secret basement under the carpet!" },
+          { name: "Igloo #2", x: -184, z: 344, color: "#e5e7eb", tag: "Igloo" },
+          { name: "Snowy Village #1", x: -296, z: 280, color: "#34d399", tag: "Village" },
+          { name: "Snowy Village #2", x: -296, z: -312, color: "#34d399", tag: "Village" }
+        ],
+        tip: "Bring warm leather boots so you do not sink in powder snow!"
+      },
+      {
+        page: 2,
+        id: "jungle",
+        tag: "🌴 Jungle Temple",
+        name: "Jungle Temple Start",
+        sub: "Bedrock 1.21 • Start right next to a jungle temple!",
+        seed: "4836258755748035479",
+        spawn: { x: 0, z: 0 },
+        range: 650,
+        locations: [
+          { name: "Jungle Temple #1", x: 8, z: 8, color: "#fbbf24", tag: "Temple", note: "Right at spawn! Watch out for arrow traps." },
+          { name: "Jungle Temple #2", x: -200, z: 120, color: "#fbbf24", tag: "Temple" },
+          { name: "Plains Village", x: -360, z: -328, color: "#34d399", tag: "Village" },
+          { name: "Savanna Village", x: -520, z: 344, color: "#34d399", tag: "Village" }
+        ],
+        tip: "Two jungle temples! Look for parrots and pandas in the jungle too."
+      },
+      {
+        page: 2,
+        id: "mansion",
+        tag: "🏰 Mansion + Jungle",
+        name: "Mansion Adventure",
+        sub: "Bedrock 1.21 • A village, a jungle temple and a big mansion, all close!",
+        seed: "5096400208146136927",
+        spawn: { x: 0, z: 0 },
+        range: 550,
+        locations: [
+          { name: "Forest Spawn (about here)", x: 0, z: 0, color: "#38bdf8", tag: "Start" },
+          { name: "Meadow Village", x: 120, z: 168, color: "#34d399", tag: "Village" },
+          { name: "Jungle Temple", x: 72, z: 216, color: "#fbbf24", tag: "Temple" },
+          { name: "Woodland Mansion", x: 200, z: 120, color: "#f87171", tag: "Danger", note: "Very dangerous mobs inside! Go with a grown-up." },
+          { name: "Ancient City", x: -264, z: 440, color: "#a78bfa", tag: "Deep", note: "Very deep (Y -51). The Warden lives here!" }
+        ],
+        tip: "Everything is close! Visit the village first, then the jungle temple."
       }
     ];
 
     let activeIdx = 0;
+    let page = 1;
 
     function toggleGuide() {
       const panel = document.getElementById("guidePanel");
@@ -414,7 +502,8 @@
 
     function render() {
       const tabsEl = document.getElementById("tabs");
-      tabsEl.innerHTML = SEEDS.map((s, i) => `
+      const pageIdx = SEEDS.map((s, i) => i).filter(i => (SEEDS[i].page || 1) === page);
+      tabsEl.innerHTML = pageIdx.map(i => [SEEDS[i], i]).map(([s, i]) => `
         <button class="tab-btn ${i === activeIdx ? "active" : ""}" onclick="selectSeed(${i})">
           <span class="tag">${s.tag}</span>
           <span class="name">${s.name}</span>
@@ -465,6 +554,14 @@
         </div>
         <div class="note-box">💡 ${s.tip}</div>
       `;
+    }
+
+    function goPage(n) {
+      page = n;
+      activeIdx = SEEDS.findIndex(s => (s.page || 1) === n);
+      render();
+      document.getElementById("pageBtn").textContent = n === 1 ? "More Maps ➡️" : "⬅️ Back";
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function selectSeed(i) {
