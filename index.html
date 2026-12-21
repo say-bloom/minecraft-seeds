@@ -133,6 +133,7 @@
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn:active { transform: scale(0.96); }
     .btn.copied { background: #2563eb; }
@@ -219,11 +220,11 @@
   <div class="container">
     <header>
       <h1>🧭 Minecraft 種子碼與尋寶地圖</h1>
-      <p>Bedrock Edition（iPad / Switch 通用）• 點一下複製種子碼或 /tp 傳送指令</p>
+      <p>Bedrock Edition（iPad / Switch 通用）• 點一下複製種子碼或傳送指令</p>
     </header>
 
     <button class="guide-toggle" onclick="toggleGuide()">
-      <span>📖 iPad 輸入種子碼 & 開啟座標（3 步驟教學）</span>
+      <span>📖 iPad 輸入種子碼 & 開啟座標（4 步驟教學）</span>
       <span id="guideArrow">▼</span>
     </button>
     <div class="guide-panel" id="guidePanel">
@@ -231,6 +232,7 @@
         <li>開新世界時點 <b>Create New World</b> → 左側選 <b>Advanced（進階）</b>。</li>
         <li>在 <b>World Seed（世界種子碼）</b> 貼上這裡複製的數字（記得負號 <code>-</code> 也要貼上）。</li>
         <li>在左側選 <b>Game（遊戲）</b> → 打開 <b>Show Coordinates（顯示座標）</b>，這樣進遊戲就能對照下面的雷達圖找寶藏！</li>
+        <li>想用「複製傳送」：同一頁打開 <b>Activate Cheats（啟用作弊）</b>，在聊天框貼上指令就會傳送到那個地點的地面上。注意：打開作弊後，這個世界就不能拿成就。</li>
       </ol>
     </div>
 
@@ -240,73 +242,77 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
+    // 建築座標已用 Bedrock 1.21 種子演算法逐一驗證；出生點為大約位置（遊戲不提供精確算法）
     const SEEDS = [
       {
         id: "cherry-village",
         tag: "🌸 櫻花 + 村莊",
         name: "櫻花村莊出生點",
-        sub: "Bedrock 適用 • 出生就在櫻花村莊，超適合蓋基地養狗狗",
+        sub: "Bedrock 1.21 • 出生點旁就是村莊，附近有櫻花林和遠古城市",
         seed: "4167799982467607063",
-        spawn: { x: 0, y: 115, z: 0 },
-        range: 180,
+        spawn: { x: 0, z: 0 },
+        range: 450,
         locations: [
-          { name: "櫻花村莊出生點 / Spawn Village", x: 0, y: 115, z: 0, color: "#f472b6", tag: "出生" },
-          { name: "地底遠古城市 / Ancient City", x: 120, y: -51, z: 72, color: "#a78bfa", tag: "地底" },
-          { name: "殭屍生怪磚 / Zombie Spawner", x: 49, y: -4, z: -96, color: "#34d399", tag: "刷怪" },
-          { name: "骷髏生怪磚 / Skeleton Spawner", x: 50, y: -32, z: -101, color: "#e5e7eb", tag: "刷怪" }
+          { name: "出生點旁的村莊 / Spawn Village", x: 8, z: 8, color: "#f472b6", tag: "出生" },
+          { name: "遠古城市 / Ancient City", x: 120, z: 72, color: "#a78bfa", tag: "地底", note: "在櫻花林正下方，地底 Y -51 左右" },
+          { name: "試煉密室 / Trial Chambers", x: 144, z: 160, color: "#fbbf24", tag: "地底", note: "在地底，要往下挖" },
+          { name: "平原村莊 / Plains Village", x: 168, z: -392, color: "#34d399", tag: "村莊" },
+          { name: "草甸村莊 / Meadow Village", x: -216, z: 264, color: "#34d399", tag: "村莊" }
         ],
-        tip: "適合搭配：現代家具 Add-on 或狗狗寵物 Add-on，一進場就能挑房子住！"
+        tip: "一出生就在村莊旁！遠古城市裡有 Warden（監守者），非常危險，最好跟大人一起去。"
       },
       {
-        id: "cherry-mansion",
-        tag: "🏰 櫻花 + 林地府邸",
-        name: "櫻花林與水上府邸",
-        sub: "Bedrock 1.20–1.21.11 • 出生在櫻花林，周圍有多個村莊",
+        id: "cherry-grove",
+        tag: "🌸 櫻花林 + 三個村莊",
+        name: "櫻花林出生與北方村莊群",
+        sub: "Bedrock 1.21 • 出生在櫻花林，往東北有三個村莊",
         seed: "4287867395741691490",
-        spawn: { x: 0, y: 109, z: 0 },
-        range: 950,
+        spawn: { x: 0, z: 0 },
+        range: 1100,
         locations: [
-          { name: "櫻花林出生點 / Cherry Grove Spawn", x: 0, y: 109, z: 0, color: "#f472b6", tag: "出生" },
-          { name: "平原村莊 #1 / Plains Village", x: 616, y: 111, z: -520, color: "#34d399", tag: "村莊" },
-          { name: "針葉林村莊 #2 / Taiga Village", x: 264, y: 106, z: -808, color: "#38bdf8", tag: "村莊" },
-          { name: "平原村莊 #3 / Plains Village", x: 744, y: 110, z: -808, color: "#34d399", tag: "村莊" },
-          { name: "掠奪者前哨站 / Pillager Outpost", x: 376, y: 135, z: 56, color: "#fbbf24", tag: "冒險" },
-          { name: "遠古城市 #1 / Ancient City", x: 424, y: -51, z: 168, color: "#a78bfa", tag: "地底" }
+          { name: "櫻花林出生點 / Cherry Grove Spawn", x: 0, z: 0, color: "#f472b6", tag: "出生" },
+          { name: "古蹟廢墟 / Trail Ruins", x: 320, z: -336, color: "#fbbf24", tag: "挖寶", note: "埋在土裡，用刷子挖可疑的沙礫" },
+          { name: "遠古城市 / Ancient City", x: 424, z: 168, color: "#a78bfa", tag: "地底", note: "地底 Y -51 左右" },
+          { name: "草甸村莊 #1 / Meadow Village", x: 616, z: -520, color: "#34d399", tag: "村莊" },
+          { name: "針葉林村莊 #2 / Taiga Village", x: 264, z: -808, color: "#38bdf8", tag: "村莊" },
+          { name: "草甸村莊 #3 / Meadow Village", x: 744, z: -808, color: "#34d399", tag: "村莊" }
         ],
-        tip: "這張圖探索空間很大，適合帶朋友一起拿武器 Add-on 冒險、打掠奪者前哨站！"
+        tip: "櫻花林很適合蓋基地。往東北走大約 800 格會遇到三個村莊，可以一路探險！"
       },
       {
-        id: "hut-island",
-        tag: "🏝️ 海島 + 終界要塞",
-        name: "小屋孤島與三大村莊",
-        sub: "Bedrock 1.20–1.21.11 • 海邊出生，往東南有獨立小屋小島",
+        id: "far-villages",
+        tag: "🏘️ 平原 + 海底神殿",
+        name: "平原小村與遠方村莊",
+        sub: "Bedrock 1.21 • 出生在平原，附近有小村莊，東邊海裡有海底神殿",
         seed: "-36613787677186284",
-        spawn: { x: -327, y: 70, z: -420 },
+        spawn: { x: -327, z: -420 },
         range: 1700,
         locations: [
-          { name: "海岸出生點 / Beach Spawn", x: -327, y: 70, z: -420, color: "#38bdf8", tag: "出生" },
-          { name: "獨立小屋小島 / Single Hut Island", x: 96, y: 63, z: -263, color: "#fbbf24", tag: "小島" },
-          { name: "村莊 #1（底下有終界要塞）", x: -1512, y: 75, z: -776, color: "#34d399", tag: "村莊" },
-          { name: "村莊 #2（底下有終界要塞）", x: 1142, y: 77, z: -875, color: "#34d399", tag: "村莊" },
-          { name: "村莊 #3（河邊村莊）", x: 1208, y: 79, z: -1464, color: "#34d399", tag: "村莊" }
+          { name: "出生點（大約位置）/ Spawn", x: -327, z: -420, color: "#38bdf8", tag: "出生" },
+          { name: "最近的村莊 / Village", x: 88, z: -264, color: "#34d399", tag: "村莊" },
+          { name: "海底神殿 / Ocean Monument", x: 728, z: 312, color: "#a78bfa", tag: "海底", note: "有守衛者，很難，進階挑戰" },
+          { name: "遠方村莊 #1 / Village", x: -1512, z: -776, color: "#34d399", tag: "村莊" },
+          { name: "遠方村莊 #2 / Village", x: 1144, z: -872, color: "#34d399", tag: "村莊" },
+          { name: "遠方村莊 #3 / Village", x: 1208, z: -1464, color: "#34d399", tag: "村莊" }
         ],
-        tip: "這個世界的三個遠方村莊正下方都藏著 Stronghold（終界要塞），適合進階挑戰！"
+        tip: "村莊很多，適合帶朋友一起探險。海底神殿很難，要先準備好裝備！"
       },
       {
         id: "beach-trial",
-        tag: "🚢 海灘 + 沉船 + 試煉密室",
-        name: "海灘村莊與沉船探險",
-        sub: "Bedrock 適用 • 出生點 (112, 176) 附近就有村莊、試煉密室與沉船",
+        tag: "🚢 沉船 + 試煉密室",
+        name: "海灘沉船探險",
+        sub: "Bedrock 1.21 • 海灘出生，附近有試煉密室、沉船和女巫小屋",
         seed: "1588234499",
-        spawn: { x: 112, y: 64, z: 176 },
-        range: 350,
+        spawn: { x: 112, z: 176 },
+        range: 450,
         locations: [
-          { name: "海灘出生點 / Beach Spawn", x: 112, y: 64, z: 176, color: "#38bdf8", tag: "出生", approx: true },
-          { name: "附近村莊 / Village（距離約 56 格）", x: 112, y: 64, z: 120, color: "#34d399", tag: "附近", noTp: true },
-          { name: "試煉密室 / Trial Chambers（約 162 格）", x: 220, y: 20, z: 240, color: "#fbbf24", tag: "附近", noTp: true },
-          { name: "沉船 / Shipwreck（約 312 格）", x: -120, y: 62, z: 280, color: "#f87171", tag: "附近", noTp: true }
+          { name: "海灘出生點（大約位置）/ Beach Spawn", x: 112, z: 176, color: "#38bdf8", tag: "出生" },
+          { name: "試煉密室 / Trial Chambers", x: 240, z: 272, color: "#fbbf24", tag: "地底", note: "在地底，要往下挖" },
+          { name: "沉船 / Shipwreck", x: -200, z: 152, color: "#f87171", tag: "海邊", note: "船裡有寶箱和藏寶圖" },
+          { name: "海底神殿 / Ocean Monument", x: 200, z: -232, color: "#a78bfa", tag: "海底", note: "有守衛者，很難，進階挑戰" },
+          { name: "女巫小屋 / Swamp Hut", x: -312, z: 264, color: "#e5e7eb", tag: "沼澤" }
         ],
-        tip: "這張圖只記錄各建築與出生點的距離（方塊數），進遊戲後往四周走走就能看到海灘村莊與沉船喔！"
+        tip: "先去沉船找寶箱和藏寶圖，再去試煉密室拿鑰匙開寶庫！"
       }
     ];
 
@@ -368,6 +374,7 @@
       else if (dz > 15) ns = "南 S";
       if (dx > 15) ew = "東 E";
       else if (dx < -15) ew = "西 W";
+      if (!ns && !ew) return "就在出生點旁";
       return `${ns}${ew ? (ns ? " " : "") + ew : ""} • 約 ${dist} 格`;
     }
 
@@ -401,7 +408,7 @@
           <text x="12" y="${cy + 4}" text-anchor="start" fill="#94a3b8" font-size="12" font-weight="700">W 西</text>
           ${dots}
         </svg>
-        <div class="radar-note">★ 為出生點 (${s.spawn.x}, ${s.spawn.z}) • 圓點數字對應右側地點</div>
+        <div class="radar-note">★ 為出生點（大約）• 圓點數字對應右側地點</div>
       `;
     }
 
@@ -418,8 +425,9 @@
       const locsHtml = s.locations.map((loc, i) => {
         const dx = loc.x - s.spawn.x;
         const dz = loc.z - s.spawn.z;
-        const tpCmd = `/tp @s ${loc.x} ${loc.y} ${loc.z}`;
-        const coordText = loc.noTp ? "請從出生點往四周探索" : `X: ${loc.x}  Y: ${loc.y}  Z: ${loc.z}（${getDirection(dx, dz)}）`;
+        // spreadplayers 會把人放在地面最高處，不會卡進石頭或掉進虛空
+        const tpCmd = `/spreadplayers ${loc.x} ${loc.z} 0 1 @s`;
+        const coordText = `X: ${loc.x}  Z: ${loc.z}（${getDirection(dx, dz)}）${loc.note ? "<br>" + loc.note : ""}`;
         return `
           <div class="loc-item">
             <div class="loc-info">
@@ -429,7 +437,7 @@
               </div>
               <div class="loc-meta">${coordText}</div>
             </div>
-            ${loc.noTp ? "" : `<button class="btn btn-sm" onclick="copyText('${tpCmd}', this)">複製 /tp</button>`}
+            <button class="btn btn-sm" onclick="copyText('${tpCmd}', this)">複製傳送</button>
           </div>
         `;
       }).join("");
