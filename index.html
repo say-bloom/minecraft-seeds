@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Minecraft 種子碼與尋寶地圖 Hub</title>
+  <style>
+    :root {
+      --bg: #111827;
+      --card: #1f2937;
+      --card-2: #283548;
+      --accent: #34d399;
+      --accent-dark: #059669;
+      --pink: #f472b6;
+      --amber: #fbbf24;
+      --sky: #38bdf8;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #374151;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding-bottom: 40px; }
+    header {
+      text-align: center;
+      padding: 18px 14px;
+      background: linear-gradient(135deg, #065f46 0%, #1e3a8a 100%);
+      border-radius: 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: 0.3px; }
+    header p { margin: 0; color: #d1fae5; font-size: 0.95rem; }
+
+    .guide-toggle {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .guide-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+    .guide-panel.open { display: block; }
+    .guide-panel ol { margin: 6px 0 0; padding-left: 20px; }
+    .guide-panel li { margin-bottom: 8px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.2s, background 0.2s;
+    }
+    .tab-btn:active { transform: scale(0.98); }
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: #134e4a;
+    }
+    .tab-btn .tag { font-size: 0.78rem; color: var(--amber); font-weight: 700; display: block; }
+    .tab-btn .name { font-size: 0.98rem; font-weight: 700; margin-top: 2px; display: block; }
+
+    .seed-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .seed-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .seed-title h2 { margin: 0; font-size: 1.35rem; }
+    .seed-title .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .seed-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .seed-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      user-select: all;
+    }
+    .btn {
+      background: var(--accent-dark);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.copied { background: #2563eb; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .panel h3 { margin: 0 0 10px; font-size: 1rem; color: #e5e7eb; }
+
+    .radar-wrap { display: flex; flex-direction: column; align-items: center; }
+    svg.radar {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      background: #0f172a;
+      border-radius: 14px;
+      border: 1px solid #334155;
+    }
+    .radar-note { font-size: 0.82rem; color: var(--muted); margin-top: 8px; text-align: center; }
+
+    .loc-list { display: flex; flex-direction: column; gap: 10px; }
+    .loc-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .loc-info .loc-name { font-weight: 700; font-size: 0.96rem; }
+    .loc-info .loc-meta { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-right: 4px;
+      color: #111827;
+    }
+    .note-box {
+      margin-top: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: #e0f2fe;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #052e16;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧭 Minecraft 種子碼與尋寶地圖</h1>
+      <p>Bedrock Edition（iPad / Switch 通用）• 點一下複製種子碼或 /tp 傳送指令</p>
+    </header>
+
+    <button class="guide-toggle" onclick="toggleGuide()">
+      <span>📖 iPad 輸入種子碼 & 開啟座標（3 步驟教學）</span>
+      <span id="guideArrow">▼</span>
+    </button>
+    <div class="guide-panel" id="guidePanel">
+      <ol>
+        <li>開新世界時點 <b>Create New World</b> → 左側選 <b>Advanced（進階）</b>。</li>
+        <li>在 <b>World Seed（世界種子碼）</b> 貼上這裡複製的數字（記得負號 <code>-</code> 也要貼上）。</li>
+        <li>在左側選 <b>Game（遊戲）</b> → 打開 <b>Show Coordinates（顯示座標）</b>，這樣進遊戲就能對照下面的雷達圖找寶藏！</li>
+      </ol>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="seed-card" id="seedCard"></div>
+  </div>
+  <div class="toast" id="toast">已複製！</div>
+
+  <script>
+    const SEEDS = [
+      {
+        id: "cherry-village",
+        tag: "🌸 櫻花 + 村莊",
+        name: "櫻花村莊出生點",
+        sub: "Bedrock 適用 • 出生就在櫻花村莊，超適合蓋基地養狗狗",
+        seed: "4167799982467607063",
+        spawn: { x: 0, y: 115, z: 0 },
+        range: 180,
+        locations: [
+          { name: "櫻花村莊出生點 / Spawn Village", x: 0, y: 115, z: 0, color: "#f472b6", tag: "出生" },
+          { name: "地底遠古城市 / Ancient City", x: 120, y: -51, z: 72, color: "#a78bfa", tag: "地底" },
+          { name: "殭屍生怪磚 / Zombie Spawner", x: 49, y: -4, z: -96, color: "#34d399", tag: "刷怪" },
+          { name: "骷髏生怪磚 / Skeleton Spawner", x: 50, y: -32, z: -101, color: "#e5e7eb", tag: "刷怪" }
+        ],
+        tip: "適合搭配：現代家具 Add-on 或狗狗寵物 Add-on，一進場就能挑房子住！"
+      },
+      {
+        id: "cherry-mansion",
+        tag: "🏰 櫻花 + 林地府邸",
+        name: "櫻花林與水上府邸",
+        sub: "Bedrock 1.20–1.21.11 • 出生在櫻花林，周圍有多個村莊",
+        seed: "4287867395741691490",
+        spawn: { x: 0, y: 109, z: 0 },
+        range: 950,
+        locations: [
+          { name: "櫻花林出生點 / Cherry Grove Spawn", x: 0, y: 109, z: 0, color: "#f472b6", tag: "出生" },
+          { name: "平原村莊 #1 / Plains Village", x: 616, y: 111, z: -520, color: "#34d399", tag: "村莊" },
+          { name: "針葉林村莊 #2 / Taiga Village", x: 264, y: 106, z: -808, color: "#38bdf8", tag: "村莊" },
+          { name: "平原村莊 #3 / Plains Village", x: 744, y: 110, z: -808, color: "#34d399", tag: "村莊" },
+          { name: "掠奪者前哨站 / Pillager Outpost", x: 376, y: 135, z: 56, color: "#fbbf24", tag: "冒險" },
+          { name: "遠古城市 #1 / Ancient City", x: 424, y: -51, z: 168, color: "#a78bfa", tag: "地底" }
+        ],
+        tip: "這張圖探索空間很大，適合帶朋友一起拿武器 Add-on 冒險、打掠奪者前哨站！"
+      },
+      {
+        id: "hut-island",
+        tag: "🏝️ 海島 + 終界要塞",
+        name: "小屋孤島與三大村莊",
+        sub: "Bedrock 1.20–1.21.11 • 海邊出生，往東南有獨立小屋小島",
+        seed: "-36613787677186284",
+        spawn: { x: -327, y: 70, z: -420 },
+        range: 1700,
+        locations: [
+          { name: "海岸出生點 / Beach Spawn", x: -327, y: 70, z: -420, color: "#38bdf8", tag: "出生" },
+          { name: "獨立小屋小島 / Single Hut Island", x: 96, y: 63, z: -263, color: "#fbbf24", tag: "小島" },
+          { name: "村莊 #1（底下有終界要塞）", x: -1512, y: 75, z: -776, color: "#34d399", tag: "村莊" },
+          { name: "村莊 #2（底下有終界要塞）", x: 1142, y: 77, z: -875, color: "#34d399", tag: "村莊" },
+          { name: "村莊 #3（河邊村莊）", x: 1208, y: 79, z: -1464, color: "#34d399", tag: "村莊" }
+        ],
+        tip: "這個世界的三個遠方村莊正下方都藏著 Stronghold（終界要塞），適合進階挑戰！"
+      },
+      {
+        id: "beach-trial",
+        tag: "🚢 海灘 + 沉船 + 試煉密室",
+        name: "海灘村莊與沉船探險",
+        sub: "Bedrock 適用 • 出生點 (112, 176) 附近就有村莊、試煉密室與沉船",
+        seed: "1588234499",
+        spawn: { x: 112, y: 64, z: 176 },
+        range: 350,
+        locations: [
+          { name: "海灘出生點 / Beach Spawn", x: 112, y: 64, z: 176, color: "#38bdf8", tag: "出生", approx: true },
+          { name: "附近村莊 / Village（距離約 56 格）", x: 112, y: 64, z: 120, color: "#34d399", tag: "附近", noTp: true },
+          { name: "試煉密室 / Trial Chambers（約 162 格）", x: 220, y: 20, z: 240, color: "#fbbf24", tag: "附近", noTp: true },
+          { name: "沉船 / Shipwreck（約 312 格）", x: -120, y: 62, z: 280, color: "#f87171", tag: "附近", noTp: true }
+        ],
+        tip: "這張圖只記錄各建築與出生點的距離（方塊數），進遊戲後往四周走走就能看到海灘村莊與沉船喔！"
+      }
+    ];
+
+    let activeIdx = 0;
+
+    function toggleGuide() {
+      const panel = document.getElementById("guidePanel");
+      const arrow = document.getElementById("guideArrow");
+      panel.classList.toggle("open");
+      arrow.textContent = panel.classList.contains("open") ? "▲" : "▼";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        showToast("已複製：" + text);
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = "已複製 ✓";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove("copied");
+          }, 1400);
+        }
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function getDirection(dx, dz) {
+      const dist = Math.round(Math.hypot(dx, dz));
+      if (dist < 10) return "就在出生點";
+      let ns = "", ew = "";
+      if (dz < -15) ns = "北 N";
+      else if (dz > 15) ns = "南 S";
+      if (dx > 15) ew = "東 E";
+      else if (dx < -15) ew = "西 W";
+      return `${ns}${ew ? (ns ? " " : "") + ew : ""} • 約 ${dist} 格`;
+    }
+
+    function renderRadar(s) {
+      const size = 280;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 108;
+      const dots = s.locations.map((loc, i) => {
+        const dx = loc.x - s.spawn.x;
+        const dz = loc.z - s.spawn.z;
+        const px = cx + Math.max(-maxR, Math.min(maxR, (dx / s.range) * maxR));
+        const py = cy + Math.max(-maxR, Math.min(maxR, (dz / s.range) * maxR));
+        return `
+          <g>
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${i === 0 ? 8 : 6.5}" fill="${loc.color}" stroke="#0f172a" stroke-width="2" />
+            <text x="${(px + 9).toFixed(1)}" y="${(py + 4).toFixed(1)}" fill="#e2e8f0" font-size="11" font-weight="700">${i === 0 ? "★" : i}</text>
+          </g>`;
+      }).join("");
+
+      return `
+        <svg class="radar" viewBox="0 0 ${size} ${size}" aria-label="座標方位雷達">
+          <circle cx="${cx}" cy="${cy}" r="${maxR}" fill="none" stroke="#1e293b" stroke-width="2" />
+          <circle cx="${cx}" cy="${cy}" r="${maxR * 0.66}" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4" />
+          <circle cx="${cx}" cy="${cy}" r="${maxR * 0.33}" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="${cx}" y1="24" x2="${cx}" y2="${size - 24}" stroke="#334155" stroke-width="1" />
+          <line x1="24" y1="${cy}" x2="${size - 24}" y2="${cy}" stroke="#334155" stroke-width="1" />
+          <text x="${cx}" y="18" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">N 北</text>
+          <text x="${cx}" y="${size - 8}" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">S 南</text>
+          <text x="${size - 12}" y="${cy + 4}" text-anchor="end" fill="#94a3b8" font-size="12" font-weight="700">E 東</text>
+          <text x="12" y="${cy + 4}" text-anchor="start" fill="#94a3b8" font-size="12" font-weight="700">W 西</text>
+          ${dots}
+        </svg>
+        <div class="radar-note">★ 為出生點 (${s.spawn.x}, ${s.spawn.z}) • 圓點數字對應右側地點</div>
+      `;
+    }
+
+    function render() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = SEEDS.map((s, i) => `
+        <button class="tab-btn ${i === activeIdx ? "active" : ""}" onclick="selectSeed(${i})">
+          <span class="tag">${s.tag}</span>
+          <span class="name">${s.name}</span>
+        </button>
+      `).join("");
+
+      const s = SEEDS[activeIdx];
+      const locsHtml = s.locations.map((loc, i) => {
+        const dx = loc.x - s.spawn.x;
+        const dz = loc.z - s.spawn.z;
+        const tpCmd = `/tp @s ${loc.x} ${loc.y} ${loc.z}`;
+        const coordText = loc.noTp ? "請從出生點往四周探索" : `X: ${loc.x}  Y: ${loc.y}  Z: ${loc.z}（${getDirection(dx, dz)}）`;
+        return `
+          <div class="loc-item">
+            <div class="loc-info">
+              <div class="loc-name">
+                <span class="badge" style="background:${loc.color}">${i === 0 ? "★" : i}</span>
+                ${loc.name}
+              </div>
+              <div class="loc-meta">${coordText}</div>
+            </div>
+            ${loc.noTp ? "" : `<button class="btn btn-sm" onclick="copyText('${tpCmd}', this)">複製 /tp</button>`}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("seedCard").innerHTML = `
+        <div class="seed-header">
+          <div class="seed-title">
+            <h2>${s.name}</h2>
+            <div class="sub">${s.sub}</div>
+          </div>
+          <div class="seed-box">
+            <span class="seed-num">${s.seed}</span>
+            <button class="btn" onclick="copyText('${s.seed}', this)">複製種子碼</button>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="panel radar-wrap">
+            <h3>🧭 方位雷達圖</h3>
+            ${renderRadar(s)}
+          </div>
+          <div class="panel">
+            <h3>📍 地點與座標</h3>
+            <div class="loc-list">${locsHtml}</div>
+          </div>
+        </div>
+        <div class="note-box">💡 ${s.tip}</div>
+      `;
+    }
+
+    function selectSeed(i) {
+      activeIdx = i;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
